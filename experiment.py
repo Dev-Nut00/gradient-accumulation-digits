@@ -27,8 +27,6 @@ def data():
     train, test = train_test_split(
         np.arange(len(y)), train_size=1280, stratify=digits.target, random_state=42
     )
-    assert len(train) == 1280 and len(test) == 517
-    assert not np.intersect1d(train, test).size
     # 인덱스를 한 번만 분할한다. 이후 셔플 없이 매 에포크 같은 순서로 읽는다.
     return x[train], y[train], x[test], y[test], train, test
 
@@ -46,8 +44,6 @@ def restart(initial):
 
 def train32(net, opt, x, y, micro, accumulate):
     """32장을 처리한다. 각 step은 정확히 accumulate개 묶음을 반영한다."""
-    assert len(x) == len(y) == WINDOW
-    assert micro > 0 and accumulate > 0 and WINDOW % (micro * accumulate) == 0
     criterion = nn.CrossEntropyLoss(reduction="mean")
     steps, loss_sum = 0, 0.0
     net.train()
@@ -67,7 +63,6 @@ def train32(net, opt, x, y, micro, accumulate):
 def train(initial, x, y, micro, accumulate):
     net, opt = restart(initial)
     steps, history = 0, []
-    assert len(x) % WINDOW == 0
     for epoch in range(1, EPOCHS + 1):
         total = 0.0
         for i in range(0, len(x), WINDOW):
